@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Piloto · Consultório Dr. Vinícius</title>
+<style>
+  :root{
+    --teal:#2E7D6F; --teal-d:#226155; --blue:#1F4E79; --bg:#eef1f4; --card:#ffffff;
+    --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --wpp:#1FA855; --amber:#c2790a;
+    --red:#c0392b; --green:#1f8b4c; --soft:#f6f8fa;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+  .app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);
+    position:relative;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.08)}
+  /* Header */
+  header{background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;padding:16px 18px 18px;
+    position:sticky;top:0;z-index:5}
+  header .clinic{font-size:12px;opacity:.85;letter-spacing:.3px;text-transform:uppercase}
+  header .title{font-size:20px;font-weight:700;margin-top:2px}
+  header .sub{font-size:13px;opacity:.9;margin-top:3px}
+  /* Content */
+  main{flex:1;padding:14px 14px 92px;overflow-y:auto}
+  .screen{display:none;animation:fade .18s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  h2.section{font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);
+    margin:18px 4px 8px;font-weight:700}
+  h2.section:first-child{margin-top:4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .row{display:flex;align-items:center;gap:12px}
+  .between{justify-content:space-between}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .xs{font-size:12px}
+  .b{font-weight:700}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .pill.gen{background:#e8f1ff;color:var(--blue)}
+  .pill.imp{background:#e7f6f0;color:var(--teal)}
+  .pill.pro{background:#f3ecfb;color:#6d3bb5}
+  .pill.uni{background:#fff3e0;color:var(--amber)}
+  .pill.ok{background:#e7f6ec;color:var(--green)}
+  .pill.wait{background:#fdecea;color:var(--red)}
+  .time{font-weight:800;font-size:15px;color:var(--ink);min-width:46px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+  .appt{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .appt:last-child{border-bottom:none}
+  .appt .meta{flex:1}
+  .daybar{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+  .day{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:8px 12px;text-align:center;min-width:62px;cursor:pointer}
+  .day.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+  .day .dn{font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+  .day .dd{font-size:18px;font-weight:800;margin-top:1px}
+  .day .badge{font-size:10px;margin-top:2px;opacity:.8}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;
+    font-weight:700;font-size:14px;border-radius:11px;padding:11px 14px;width:100%}
+  .btn.teal{background:var(--teal);color:#fff}
+  .btn.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+  .btn.wpp{background:var(--wpp);color:#fff}
+  .btn.small{width:auto;padding:8px 12px;font-size:13px;border-radius:9px}
+  .stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .stat .n{font-size:22px;font-weight:800}
+  .stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-top:2px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+  .avatar.alt{background:var(--blue)}
+  .list .item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .list .item:last-child{border-bottom:none}
+  .chev{color:#c3c9d1;font-size:20px}
+  .banner{background:linear-gradient(135deg,#eafaf3,#e2f3ee);border:1px solid #c9ebe0;border-radius:14px;
+    padding:13px 14px;margin-bottom:12px;display:flex;gap:11px;align-items:flex-start}
+  .banner .ic{font-size:20px}
+  .teaser{background:repeating-linear-gradient(135deg,#fbfbfc,#fbfbfc 10px,#f5f6f8 10px,#f5f6f8 20px);
+    border:1px dashed #cdd3da;border-radius:14px;padding:14px;text-align:center;color:var(--muted);margin-top:6px}
+  /* Bottom nav */
+  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+    background:#fff;border-top:1px solid var(--line);display:flex;z-index:10;
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:none;padding:8px 0 7px;cursor:pointer;color:var(--muted);
+    font-size:8.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button .gi{width:20px;height:20px}
+  nav button.active{color:var(--teal)}
+  nav svg{display:block}
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:30;display:none;
+    align-items:flex-end;justify-content:center}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;width:100%;max-width:430px;border-radius:20px 20px 0 0;padding:18px 18px 26px;
+    animation:up .22s ease}
+  @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+  .modal .grab{width:40px;height:4px;background:#dde2e8;border-radius:3px;margin:0 auto 14px}
+  .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kv:last-of-type{border-bottom:none}
+  .thumb{width:60px;height:60px;border-radius:10px;background:var(--soft);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);text-align:center}
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#111827;
+    color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;z-index:40;pointer-events:none;max-width:90%}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .demo-tag{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:rgba(31,78,121,.92);color:#fff;
+    font-size:10px;font-weight:700;letter-spacing:.5px;padding:3px 10px;border-radius:999px;z-index:50}
+  .hello{background:linear-gradient(135deg,#226155,#2E7D6F);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .hello-hi{font-size:21px;font-weight:800}
+  .hello-sub{font-size:13px;opacity:.92;margin-top:3px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:2px}
+  .grid2 .stat{cursor:pointer}
+  .link{color:var(--teal);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+  .composer{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+  .composer input{flex:1;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:14px;outline:none;background:#fff}
+  .msg{display:flex;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .msg:last-child{border-bottom:none}
+  .msg .bubble{flex:1}
+  .msg .who{font-weight:700;font-size:13px}
+  .msg .when{color:var(--muted);font-size:11px;font-weight:400;margin-left:6px}
+  .msg .txt{font-size:14px;margin-top:2px}
+  .pin{background:#fff8e8;border:1px solid #f0dca8;border-radius:12px;padding:12px;display:flex;gap:10px;margin-bottom:6px}
+  .pin .ic{font-size:16px}
+  .msgdel{border:none;background:none;color:#c3c9d1;font-size:14px;cursor:pointer;padding:0 2px;line-height:1;flex-shrink:0}
+  .msgdel:hover{color:var(--red)}
+  .seg{display:flex;background:#e7ebef;border-radius:11px;padding:3px;margin-bottom:10px}
+  .seg button{flex:1;border:none;background:none;padding:9px;border-radius:9px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--teal);box-shadow:0 1px 2px rgba(0,0,0,.10)}
+  .bar{height:8px;background:#eef1f4;border-radius:6px;overflow:hidden;margin-top:5px}
+  .bar>span{display:block;height:100%;border-radius:6px}
+  .paymix>div:last-child{border-bottom:none!important}
+  .cal{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px}
+  .cal-head button{border:none;background:#f1f4f7;border-radius:8px;width:32px;height:32px;font-size:17px;cursor:pointer;color:var(--ink)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .cal-grid .wd{text-align:center;font-size:10px;color:var(--muted);font-weight:700;padding:2px 0}
+  .cal-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:36px;
+    border-radius:9px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .cal-cell.mute{visibility:hidden}
+  .cal-cell.today{border:1.5px solid var(--teal);font-weight:700}
+  .cal-cell.sel{background:var(--teal);color:#fff;font-weight:700}
+  .cal-cell .cdot{width:5px;height:5px;border-radius:50%;background:var(--teal);margin-top:2px}
+  .cal-cell.sel .cdot{background:#fff}
+</style>
+</head>
+<body>
+<div class="demo-tag">PROTÓTIPO · DADOS FICTÍCIOS</div>
+<div class="app">
+  <header>
+    <div class="clinic">Consultório Dr. Vinícius Rodrigues</div>
+    <div class="title" id="hTitle">Início</div>
+    <div class="sub" id="hSub">Segunda, 1 de junho</div>
+  </header>
+
+  <main>
+    <!-- INICIO -->
+    <section class="screen active" id="s-inicio">
+      <div class="hello">
+        <div class="hello-hi" id="greeting">Bom dia, Dr. Vinícius</div>
+        <div class="hello-sub">Segunda, 1 de junho · 7 consultas hoje, 3 a confirmar</div>
+      </div>
+      <div class="grid2" id="homeStats"></div>
+      <h2 class="section">Próxima consulta</h2>
+      <div id="nextAppt"></div>
+      <div class="row between" style="margin:18px 4px 8px">
+        <h2 class="section" style="margin:0">Agenda de hoje</h2>
+        <span class="link" onclick="go('agenda')">ver tudo ›</span>
+      </div>
+      <div id="homeAgenda"></div>
+      <div class="row between" style="margin:18px 4px 8px">
+        <h2 class="section" style="margin:0">Mural da equipe</h2>
+        <span class="link" onclick="go('mural')">abrir ›</span>
+      </div>
+      <div id="muralPreview"></div>
+    </section>
+
+    <!-- MURAL -->
+    <section class="screen" id="s-mural">
+      <div class="banner">
+        <div class="ic">📌</div>
+        <div><span class="b">Recados entre você e a recepção.</span>
+          <div class="small muted">Tudo num lugar só, ligado ao consultório — sem se perder no WhatsApp pessoal.</div></div>
+      </div>
+      <div id="pinned"></div>
+      <h2 class="section">Conversa</h2>
+      <div class="card" id="muralFeed"></div>
+      <div class="composer">
+        <input id="muralInput" placeholder="Escrever um recado…" onkeydown="if(event.key==='Enter')postMural()">
+        <button class="btn teal" style="width:auto;padding:11px 16px" onclick="postMural()">Enviar</button>
+      </div>
+    </section>
+
+    <!-- AGENDA -->
+    <section class="screen" id="s-agenda">
+      <div class="banner">
+        <div class="ic">📅</div>
+        <div><span class="b">Seus próximos dias, num lugar só.</span>
+          <div class="small muted">Nada mais perdido no caderno. Toque num dia ou abra o calendário pra ir a qualquer data.</div></div>
+      </div>
+      <div class="row between" style="margin:2px 2px 8px">
+        <div class="b">Próximos dias</div>
+        <span class="link" id="calToggleLbl" onclick="toggleCal()">📅 abrir calendário</span>
+      </div>
+      <div id="calWrap" style="display:none">
+        <div class="cal">
+          <div class="cal-head">
+            <button onclick="calNav(-1)" aria-label="mês anterior">‹</button>
+            <div class="b" id="calHeadLbl">Junho 2026</div>
+            <button onclick="calNav(1)" aria-label="próximo mês">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+      <div class="daybar" id="daybar"></div>
+      <div id="apptList"></div>
+      <button class="btn teal" style="margin-top:6px" onclick="toast('Em produção: abre o cadastro de novo agendamento')">+ Novo agendamento</button>
+    </section>
+
+    <!-- LEMBRETES -->
+    <section class="screen" id="s-lembretes">
+      <div class="banner">
+        <div class="ic">💬</div>
+        <div><span class="b">Dois avisos automáticos, do WhatsApp da clínica.</span>
+          <div class="small muted">D-1: véspera às 18h · D-0: manhã do dia às 7h30. O paciente responde "sim" e a agenda se atualiza sozinha.</div></div>
+      </div>
+      <div class="row" style="gap:10px;margin-bottom:6px">
+        <div class="stat"><div class="n" style="color:var(--wpp)">14</div><div class="l">Enviados hoje</div></div>
+        <div class="stat"><div class="n" style="color:var(--green)">11</div><div class="l">Confirmados</div></div>
+        <div class="stat"><div class="n" style="color:var(--red)">3</div><div class="l">Sem resposta</div></div>
+      </div>
+      <h2 class="section">Fila de lembretes</h2>
+      <div id="remList"></div>
+    </section>
+
+    <!-- PACIENTES -->
+    <section class="screen" id="s-pacientes">
+      <div class="seg">
+        <button class="on" id="pvDia" onclick="setPatView('dia')">Agenda do dia</button>
+        <button id="pvAll" onclick="setPatView('todos')">Todos</button>
+      </div>
+      <div id="patDiaWrap">
+        <div class="xs muted" style="margin:0 2px 8px">Pacientes de hoje na ordem da agenda — toque pra registrar evolução e observações de cada um.</div>
+        <div id="patDia"></div>
+      </div>
+      <div id="patAllWrap" style="display:none">
+        <div class="card" style="padding:10px 12px">
+          <div class="row" style="gap:8px"><span class="muted">🔎</span>
+            <input id="search" placeholder="Buscar paciente" style="border:none;outline:none;font-size:15px;width:100%;background:transparent"></div>
+        </div>
+        <h2 class="section">Todos os pacientes</h2>
+        <div class="card list" id="patList"></div>
+      </div>
+    </section>
+
+    <!-- FINANCEIRO -->
+    <section class="screen" id="s-financeiro">
+      <div class="seg">
+        <button id="segWeek" class="on" onclick="setPeriod('week')">Semana</button>
+        <button id="segMonth" onclick="setPeriod('month')">Mês</button>
+      </div>
+      <div class="card" style="padding:16px">
+        <div class="xs muted" id="finLabel">Recebido esta semana</div>
+        <div class="row between" style="align-items:flex-end;margin-top:2px">
+          <div id="finTotal" style="font-size:27px;font-weight:800;color:var(--green)">R$ 13.280</div>
+          <span class="pill ok" id="finDelta">▲ 9% vs semana passada</span>
+        </div>
+        <div class="xs muted" id="finSub" style="margin-top:3px">38 atendimentos · ticket médio R$ 349</div>
+        <div id="finChart" style="margin-top:14px"></div>
+      </div>
+      <h2 class="section">Por forma de pagamento</h2>
+      <div class="card paymix" id="payMix"></div>
+      <div class="banner" style="background:linear-gradient(135deg,#fff6e9,#fdefd8);border-color:#f0d9b0">
+        <div class="ic">📌</div>
+        <div><span class="b">Parcelamentos do mês</span>
+          <div class="small muted">Quanto há em parcelas neste mês e quem ainda não pagou a parcela. Substitui as fichas da recepção.</div></div>
+      </div>
+      <h2 class="section">Parcelamentos do mês</h2>
+      <div id="parcelas"></div>
+      <div class="row between" style="margin:18px 4px 8px">
+        <h2 class="section" style="margin:0">Últimos lançamentos</h2>
+        <span class="link" onclick="novoLancamento()">+ novo</span>
+      </div>
+      <button class="btn teal" style="margin-bottom:10px" onclick="novoLancamento()">+ Registrar lançamento</button>
+      <div class="card" id="ledger"></div>
+    </section>
+
+    <!-- RECONSULTAS -->
+    <section class="screen" id="s-reconsultas">
+      <div class="banner">
+        <div class="ic">🔁</div>
+        <div><span class="b">Ninguém mais esquece de remarcar.</span>
+          <div class="small muted">Pacientes esperando retorno aparecem aqui. Um toque agenda e avisa.</div></div>
+      </div>
+      <h2 class="section">Esperando reconsulta</h2>
+      <div id="recallList"></div>
+      <div class="teaser">
+        <div style="font-size:22px">🦷</div>
+        <div class="b" style="color:var(--ink);margin-top:4px">Estoque de implantes — veja a aba Estoque</div>
+        <div class="small">Controle de implantes e componentes com baixa automática e alerta de reposição. A sua maior dor de tempo, na próxima fase.</div>
+      </div>
+    </section>
+
+    <!-- ESTOQUE -->
+    <section class="screen" id="s-estoque">
+      <div class="banner">
+        <div class="ic">📦</div>
+        <div><span class="b">Controle de implantes e componentes.</span>
+          <div class="small muted">Sua maior dor de tempo. Vamos montar este módulo na próxima fase, a partir da sua lista de marcas.</div></div>
+      </div>
+      <h2 class="section">O que vai ter aqui</h2>
+      <div class="card">
+        <div class="appt"><div class="meta"><div class="b">Catálogo de implantes</div><div class="xs muted">Marca, modelo, plataforma/conexão, custo e quantidade</div></div></div>
+        <div class="appt"><div class="meta"><div class="b">Baixa automática</div><div class="xs muted">Ao registrar um procedimento de implante, o item sai do estoque</div></div></div>
+        <div class="appt"><div class="meta"><div class="b">Alerta de reposição</div><div class="xs muted">Aviso quando o estoque chega no mínimo</div></div></div>
+        <div class="appt"><div class="meta"><div class="b">Relatório de consumo</div><div class="xs muted">Quanto usou no período, pra planejar as compras</div></div></div>
+      </div>
+      <div class="teaser" style="margin-top:10px">
+        <div style="font-size:22px">🛠️</div>
+        <div class="b" style="color:var(--ink);margin-top:4px">Em construção — Fase 2</div>
+        <div class="small">Quando você fechar quais marcas e componentes usa, a gente monta este módulo de verdade.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-s="inicio" onclick="go('inicio')">
+      <svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Início</button>
+    <button data-s="agenda" onclick="go('agenda')">
+      <svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</button>
+    <button data-s="lembretes" onclick="go('lembretes')">
+      <svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Lembrete</button>
+    <button data-s="mural" onclick="go('mural')">
+      <svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mural</button>
+    <button data-s="pacientes" onclick="go('pacientes')">
+      <svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>Pacientes</button>
+    <button data-s="financeiro" onclick="go('financeiro')">
+      <svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Financeiro</button>
+    <button data-s="estoque" onclick="go('estoque')">
+      <svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12l8.73-5.04M12 22V12"/></svg>Estoque</button>
+  </nav>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+<input type="file" id="imgInput" accept="image/*" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- dados fictícios ---------- */
+var titles={inicio:["Início","Segunda, 1 de junho"],mural:["Mural","Recados da equipe"],
+  agenda:["Agenda","Segunda, 1 de junho"],lembretes:["Lembretes","Automáticos via WhatsApp"],
+  pacientes:["Pacientes","Agenda do dia e ficha"],financeiro:["Financeiro","Entradas, saídas e quem deve"],
+  reconsultas:["Retornos","Reconsultas a remarcar"],estoque:["Estoque","Implantes e componentes"]};
+
+var days=[
+  {dn:"Hoje",dd:"01",badge:"7 cons.",sel:true},
+  {dn:"Ter",dd:"02",badge:"6 cons."},
+  {dn:"Qua",dd:"03",badge:"8 cons."},
+  {dn:"Qui",dd:"04",badge:"5 cons."},
+  {dn:"Sex",dd:"05",badge:"7 cons."},
+  {dn:"Sáb",dd:"06",badge:"3 cons."}
+];
+var agendaByDay={
+  "01":[
+    {t:"08:00",n:"Marcos Aurélio",p:"Implante unitário",cls:"imp",dur:"60 min",st:"ok"},
+    {t:"09:00",n:"Cláudia Menezes",p:"Clínico geral",cls:"gen",dur:"30 min",st:"ok"},
+    {t:"09:30",n:"Rita Bianchi",p:"Prótese fixa",cls:"pro",dur:"45 min",st:"ok"},
+    {t:"10:30",n:"Paulo Tavares",p:"Implante · 2ª fase",cls:"imp",dur:"45 min",st:"wait"},
+    {t:"14:00",n:"Helena Duarte",p:"Clínico geral",cls:"gen",dur:"30 min",uni:true,st:"ok"},
+    {t:"15:00",n:"Bruno Carvalho",p:"Prótese removível",cls:"pro",dur:"40 min",st:"wait"},
+    {t:"16:00",n:"Sandra Lopes",p:"Retorno implante",cls:"imp",dur:"20 min",st:"ok"}
+  ],
+  "02":[
+    {t:"08:30",n:"Otávio Pires",p:"Clínico geral",cls:"gen",dur:"30 min",st:"ok"},
+    {t:"09:30",n:"Letícia Souza",p:"Implante unitário",cls:"imp",dur:"60 min",st:"ok"},
+    {t:"11:00",n:"Diego Martins",p:"Prótese fixa",cls:"pro",dur:"45 min",st:"wait"},
+    {t:"14:00",n:"Vera Lúcia",p:"Clínico geral",cls:"gen",dur:"30 min",uni:true,st:"ok"},
+    {t:"15:30",n:"Ana Beatriz",p:"Moldagem prótese",cls:"pro",dur:"40 min",st:"ok"},
+    {t:"16:30",n:"Caio Ferreira",p:"Retorno",cls:"gen",dur:"20 min",st:"ok"}
+  ],
+  "03":[
+    {t:"08:00",n:"Jorge Almeida",p:"Implante · 2 elementos",cls:"imp",dur:"90 min",st:"ok"},
+    {t:"10:00",n:"Mariana Reis",p:"Clínico geral",cls:"gen",dur:"30 min",st:"ok"},
+    {t:"11:00",n:"Fábio Nunes",p:"Prótese removível",cls:"pro",dur:"40 min",st:"wait"}
+  ]
+};
+["04","05","06"].forEach(function(d){agendaByDay[d]=agendaByDay["02"];});
+
+var reminders=[
+  {n:"Marcos Aurélio",cons:"Hoje 08:00 · Implante",d1:"enviado ontem 18:00",d0:"enviado hoje 07:30",resp:"ok"},
+  {n:"Cláudia Menezes",cons:"Hoje 09:00 · Clínico",d1:"enviado ontem 18:00",d0:"enviado hoje 07:30",resp:"ok"},
+  {n:"Paulo Tavares",cons:"Hoje 10:30 · Implante 2ª fase",d1:"enviado ontem 18:00",d0:"enviado hoje 07:30",resp:"wait"},
+  {n:"Bruno Carvalho",cons:"Hoje 15:00 · Prótese",d1:"enviado ontem 18:00",d0:"enviado hoje 07:30",resp:"wait"},
+  {n:"Letícia Souza",cons:"Amanhã 09:30 · Implante",d1:"enviado hoje 18:00",d0:"agendado amanhã 07:30",resp:"sched"},
+  {n:"Diego Martins",cons:"Amanhã 11:00 · Prótese",d1:"agendado hoje 18:00",d0:"agendado amanhã 07:30",resp:"sched"}
+];
+
+var patients=[
+  {n:"Marcos Aurélio",last:"Implante unitário · 01/06",tags:["imp"],phone:"(54) 99123-4567",
+    notes:"Implante 36. Cicatrização ok. Componente protético em 30 dias.",photos:3,rx:2,plan:"Implante + coroa unitária 36",owe:0},
+  {n:"Rita Bianchi",last:"Prótese fixa · 01/06",tags:["pro"],phone:"(54) 99988-1122",
+    notes:"Prótese fixa 3 elementos sup. Moldagem feita.",photos:2,rx:1,plan:"PPF superior anterior",owe:350},
+  {n:"Helena Duarte",last:"Clínico geral · 01/06",tags:["gen","uni"],phone:"(54) 99777-3344",
+    notes:"Uniodonto. Restauração 26. Sem intercorrências.",photos:1,rx:1,plan:"Restaurações + profilaxia",owe:0},
+  {n:"Paulo Tavares",last:"Implante 2ª fase · 01/06",tags:["imp"],phone:"(54) 99655-8890",
+    notes:"2ª fase implante 46. Aguardando confirmação hoje.",photos:4,rx:3,plan:"Implante 46 + coroa",owe:800},
+  {n:"Cláudia Menezes",last:"Clínico geral · 01/06",tags:["gen"],phone:"(54) 99500-2211",
+    notes:"Profilaxia + orientação. Retorno em 6 meses.",photos:0,rx:0,plan:"Manutenção semestral",owe:0},
+  {n:"Sandra Lopes",last:"Retorno implante · 01/06",tags:["imp"],phone:"(54) 99432-7788",
+    notes:"Controle implante 24. Tudo estável.",photos:2,rx:1,plan:"Acompanhamento implante",owe:0},
+  {n:"Bruno Carvalho",last:"Prótese removível · 01/06",tags:["pro"],phone:"(54) 99321-4455",
+    notes:"Adaptação de prótese removível inferior.",photos:1,rx:0,plan:"Prótese parcial removível inferior",owe:0}
+];
+
+var debts=[
+  {n:"Paulo Tavares",v:"R$ 800",d:"Implante 46 · 2 parcelas em aberto"},
+  {n:"Rita Bianchi",v:"R$ 350",d:"Prótese fixa · 1 parcela vencida"}
+];
+var ledger=[
+  {t:"Helena Duarte",d:"01/06 · Pix",v:"+ R$ 180",pos:true},
+  {t:"Marcos Aurélio",d:"01/06 · Cartão (parcela 1/3)",v:"+ R$ 600",pos:true},
+  {t:"Material protético",d:"31/05 · Fornecedor",v:"– R$ 420",pos:false},
+  {t:"Cláudia Menezes",d:"31/05 · Dinheiro",v:"+ R$ 150",pos:true},
+  {t:"Sandra Lopes",d:"30/05 · Pix",v:"+ R$ 120",pos:true}
+];
+var recalls=[
+  {n:"Cláudia Menezes",d:"Manutenção semestral · vence em jun",phone:1},
+  {n:"João Vitor Pacheco",d:"Reconsulta pós-restauração · há 2 semanas",phone:1},
+  {n:"Teresa Antunes",d:"Controle de prótese · há 1 mês",phone:1},
+  {n:"Sandra Lopes",d:"Acompanhamento implante · em 30 dias",phone:1}
+];
+
+/* ---------- helpers ---------- */
+var clsLabel={gen:"Clínico",imp:"Implante",pro:"Prótese",uni:"Uniodonto"};
+function el(id){return document.getElementById(id);}
+function go(s){
+  document.querySelectorAll('.screen').forEach(function(x){x.classList.remove('active')});
+  el('s-'+s).classList.add('active');
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('active',b.dataset.s===s)});
+  el('hTitle').textContent=titles[s][0]; el('hSub').textContent=titles[s][1];
+  window.scrollTo(0,0); var m=document.querySelector('main'); if(m)m.scrollTop=0;
+}
+function toast(msg){var t=el('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200);}
+function initials(n){var p=n.trim().split(' ');return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase();}
+function closeModal(){el('modalBg').classList.remove('open');}
+function openModal(html){el('modalBox').innerHTML='<div class="grab"></div>'+html;el('modalBg').classList.add('open');}
+
+/* ---------- render agenda ---------- */
+function renderDays(){
+  el('daybar').innerHTML=days.map(function(d,i){
+    return '<div class="day'+(d.sel?' sel':'')+'" onclick="selDay('+i+')">'+
+      '<div class="dn">'+d.dn+'</div><div class="dd">'+d.dd+'</div><div class="badge">'+d.badge+'</div></div>';
+  }).join('');
+}
+function selDay(i){days.forEach(function(d,j){d.sel=j===i});renderDays();
+  selDate={y:2026,m:5,d:parseInt(days[i].dd,10)};
+  el('hSub').textContent=titles.agenda[1];
+  if(el('calWrap').style.display!=='none')renderCal();
+  renderAppts(days[i].dd);}
+function renderAppts(dd){
+  var list=agendaByDay[dd]||[];
+  el('apptList').innerHTML='<div class="card">'+list.map(function(a){
+    var pills='<span class="pill '+a.cls+'">'+clsLabel[a.cls]+'</span>'+(a.uni?' <span class="pill uni">Uniodonto</span>':'');
+    var stat=a.st==='ok'?'<span class="pill ok">✓ confirmado</span>':'<span class="pill wait">aguardando</span>';
+    return '<div class="appt" onclick="apptDetail(\''+a.n.replace(/'/g,"")+'\')">'+
+      '<div class="time">'+a.t+'</div><div class="meta">'+
+      '<div class="b">'+a.n+'</div><div class="small muted">'+a.p+' · '+a.dur+'</div>'+
+      '<div style="margin-top:6px">'+pills+' '+stat+'</div></div>'+
+      '<div class="chev">›</div></div>';
+  }).join('')+'</div>';
+}
+function apptDetail(n){
+  openModal('<div class="row between"><div class="b" style="font-size:17px">'+n+'</div>'+
+    '<span class="pill ok">consulta</span></div>'+
+    '<div class="kv"><span class="muted">Procedimento</span><span class="b">ver ficha</span></div>'+
+    '<div class="kv"><span class="muted">Confirmação</span><span>via WhatsApp</span></div>'+
+    '<div style="height:12px"></div>'+
+    '<button class="btn wpp" onclick="toast(\'Em produção: abre conversa no WhatsApp\')">Enviar mensagem</button>'+
+    '<div style="height:8px"></div>'+
+    '<button class="btn ghost" onclick="closeModal()">Fechar</button>');
+}
+
+/* ---------- calendário mensal ---------- */
+var calY=2026,calM=5,selDate={y:2026,m:5,d:1};
+var MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function toggleCal(){
+  var w=el('calWrap'),show=w.style.display==='none';
+  w.style.display=show?'block':'none';
+  el('calToggleLbl').textContent=show?'📅 fechar calendário':'📅 abrir calendário';
+  if(show)renderCal();
+}
+function calNav(delta){
+  calM+=delta; if(calM<0){calM=11;calY--;} if(calM>11){calM=0;calY++;} renderCal();
+}
+function renderCal(){
+  el('calHeadLbl').textContent=MES[calM]+' '+calY;
+  var first=new Date(calY,calM,1).getDay(),dim=new Date(calY,calM+1,0).getDate(),cells='';
+  WD.forEach(function(w){cells+='<div class="wd">'+w+'</div>';});
+  for(var i=0;i<first;i++)cells+='<div class="cal-cell mute"></div>';
+  for(var d=1;d<=dim;d++){
+    var dd=(d<10?'0':'')+d;
+    var has=(calY===2026&&calM===5&&agendaByDay[dd]);
+    var isToday=(calY===2026&&calM===5&&d===1);
+    var isSel=(selDate.y===calY&&selDate.m===calM&&selDate.d===d);
+    cells+='<div class="cal-cell'+(isToday?' today':'')+(isSel?' sel':'')+'" onclick="pickDate('+calY+','+calM+','+d+')">'+
+      d+(has?'<span class="cdot"></span>':'')+'</div>';
+  }
+  el('calGrid').innerHTML=cells;
+}
+function pickDate(y,m,d){
+  selDate={y:y,m:m,d:d};
+  var dd=(d<10?'0':'')+d, mm=(m+1<10?'0':'')+(m+1);
+  el('hSub').textContent=WD[new Date(y,m,d).getDay()]+', '+d+' de '+MES[m].toLowerCase();
+  days.forEach(function(x){x.sel=(x.dd===dd&&y===2026&&m===5)}); renderDays();
+  if(y===2026&&m===5&&agendaByDay[dd]){ renderAppts(dd); }
+  else{
+    el('apptList').innerHTML='<div class="card" style="text-align:center;color:var(--muted);padding:20px">'+
+      '<div style="font-size:26px">🗓️</div>'+
+      '<div class="small" style="margin:8px 0 12px">Nenhuma consulta marcada para '+dd+'/'+mm+'.</div>'+
+      '<button class="btn teal small" onclick="toast(\'Em produção: abre novo agendamento neste dia\')">+ Agendar neste dia</button></div>';
+  }
+  renderCal();
+}
+
+/* ---------- render lembretes ---------- */
+function stepRow(label,txt){
+  var done=txt.indexOf('enviado')===0;
+  var ic=done?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--muted)">🕓</span>';
+  return '<div class="row between" style="padding:3px 0"><span class="xs muted">'+label+'</span>'+
+    '<span class="xs">'+ic+' '+txt+'</span></div>';
+}
+function renderReminders(){
+  el('remList').innerHTML=reminders.map(function(r){
+    var resp=r.resp==='ok'?'<span class="pill ok">✓ confirmou</span>':
+             r.resp==='wait'?'<span class="pill wait">sem resposta</span>':
+             '<span class="pill gen">aguardando</span>';
+    var act=r.resp==='wait'?'<button class="btn wpp small" style="width:auto;margin-top:8px" onclick="toast(\'Reenviado no WhatsApp da clínica (demo)\')">Reenviar manualmente</button>':'';
+    return '<div class="card"><div class="row between"><div><div class="b">'+r.n+'</div>'+
+      '<div class="xs muted">'+r.cons+'</div></div>'+resp+'</div>'+
+      '<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:4px">'+
+      stepRow('Véspera (D-1)',r.d1)+stepRow('No dia (D-0)',r.d0)+'</div>'+act+'</div>';
+  }).join('');
+}
+
+/* ---------- render pacientes ---------- */
+function renderPatients(filter){
+  filter=(filter||'').toLowerCase();
+  var list=patients.filter(function(p){return p.n.toLowerCase().indexOf(filter)>-1});
+  el('patList').innerHTML=list.map(function(p,idx){
+    var i=patients.indexOf(p);
+    var tags=p.tags.map(function(t){return '<span class="pill '+t+'">'+clsLabel[t]+'</span>'}).join(' ');
+    return '<div class="item" onclick="patDetail('+i+')">'+
+      '<div class="avatar'+(idx%2?' alt':'')+'">'+initials(p.n)+'</div>'+
+      '<div style="flex:1"><div class="b">'+p.n+'</div>'+
+      '<div class="xs muted">'+p.last+'</div><div style="margin-top:4px">'+tags+'</div></div>'+
+      '<div class="chev">›</div></div>';
+  }).join('')||'<div class="muted small" style="padding:8px">Nenhum paciente encontrado.</div>';
+}
+var patView='dia',evolvedToday={};
+function patIndexByName(n){for(var i=0;i<patients.length;i++){if(patients[i].n===n)return i;}return -1;}
+function setPatView(v){
+  patView=v;
+  el('pvDia').classList.toggle('on',v==='dia');
+  el('pvAll').classList.toggle('on',v==='todos');
+  el('patDiaWrap').style.display=v==='dia'?'block':'none';
+  el('patAllWrap').style.display=v==='todos'?'block':'none';
+  if(v==='dia')renderPatDia();
+}
+function renderPatDia(){
+  var list=agendaByDay["01"];
+  el('patDia').innerHTML='<div class="card">'+list.map(function(a){
+    var idx=patIndexByName(a.n),done=idx>-1&&evolvedToday[idx];
+    var tag=done?'<span class="pill ok">✓ evoluído</span>':'<span class="pill wait">a registrar</span>';
+    var click=idx>-1?'onclick="patDetail('+idx+')"':'onclick="toast(\'Paciente não cadastrado (demo)\')"';
+    return '<div class="appt" '+click+'><div class="time">'+a.t+'</div>'+
+      '<div class="meta"><div class="b">'+a.n+'</div><div class="xs muted">'+a.p+'</div>'+
+      '<div style="margin-top:6px">'+tag+'</div></div><div class="chev">›</div></div>';
+  }).join('')+'</div>';
+}
+function patDetail(i){
+  var p=patients[i];
+  var owe=p.owe>0?'<span class="b" style="color:var(--red)">R$ '+p.owe+' em aberto</span>':'<span style="color:var(--green)">em dia</span>';
+  var planHTML=(p.plan||'').split('\n').filter(function(l){return l.trim()}).map(function(l){
+    return '<div class="small" style="padding:3px 0;border-bottom:1px solid var(--line)">'+l+'</div>';}).join('');
+  var evoHTML=(p.evolucoes||[]).map(function(e){
+    return '<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="b small">'+e.d+'</div>'+
+      '<div class="small">'+e.t+'</div></div>';}).join('')||'<div class="xs muted" style="padding:8px 0">Nenhum atendimento registrado ainda.</div>';
+  openModal('<div class="row between" style="margin-bottom:10px">'+
+    '<div class="row"><div class="avatar">'+initials(p.n)+'</div><div><div class="b" style="font-size:17px">'+p.n+'</div>'+
+    '<div class="xs muted">'+p.phone+' · '+owe+'</div></div></div></div>'+
+    '<div class="row between" style="margin:6px 2px 4px"><h2 class="section" style="margin:0">Plano de tratamento</h2>'+
+      '<span class="link" onclick="elaborarPlano('+i+')">elaborar ›</span></div>'+
+    '<div class="card" style="padding:6px 12px">'+(planHTML||'<span class="xs muted">Sem plano elaborado ainda.</span>')+'</div>'+
+    '<div class="row between" style="margin:14px 2px 4px"><h2 class="section" style="margin:0">Atendimentos</h2>'+
+      '<span class="link" onclick="novoAtendimento('+i+')">+ registrar ›</span></div>'+
+    '<div class="card" style="padding:2px 12px">'+evoHTML+'</div>'+
+    '<div class="row between" style="margin:14px 2px 8px"><h2 class="section" style="margin:0">Imagens</h2>'+
+      '<span class="link" onclick="addImg('+i+')">+ adicionar ›</span></div>'+
+    '<div class="row" style="gap:8px;flex-wrap:wrap">'+
+      (p.imgs||[]).map(function(d){return '<div class="thumb" style="padding:0;overflow:hidden"><img src="'+d+'" style="width:100%;height:100%;object-fit:cover"></div>';}).join('')+
+      thumbs('📷 Foto',p.photos)+thumbs('🩻 Raio-X',p.rx)+
+      '<div class="thumb" style="cursor:pointer;border-style:dashed;color:var(--teal)" onclick="addImg('+i+')">+ foto<br>ou RX</div>'+
+    '</div>'+
+    '<div style="height:14px"></div>'+
+    '<button class="btn teal" onclick="toast(\'Em produção: envia o plano por WhatsApp\')">Enviar plano por WhatsApp</button>'+
+    '<div style="height:8px"></div>'+
+    '<button class="btn ghost" onclick="closeModal()">Fechar</button>');
+}
+function thumbs(label,n){var s='';for(var k=0;k<n;k++){s+='<div class="thumb">'+label+'</div>';}
+  if(n===0)s='<div class="xs muted">Sem anexos ainda</div>';return s;}
+
+/* ---------- atendimento e plano ---------- */
+patients.forEach(function(p){
+  if(!p.evolucoes){var dt=(p.last.split('· ')[1]||'01/06');p.evolucoes=[{d:dt,t:p.notes}];}
+});
+var inpCss='width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:15px;margin:4px 0 12px;outline:none';
+var taCss='width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:15px;margin:4px 0 14px;outline:none;font-family:inherit;resize:vertical';
+function novoAtendimento(i){
+  var p=patients[i];
+  openModal('<div class="b" style="font-size:17px">Registrar atendimento</div>'+
+    '<div class="xs muted" style="margin-bottom:12px">'+p.n+'</div>'+
+    '<div class="xs muted">Data</div><input id="aData" value="01/06/2026" style="'+inpCss+'">'+
+    '<div class="xs muted">Descrição do atendimento</div>'+
+    '<textarea id="aDesc" rows="4" placeholder="Procedimento realizado, evolução, observações…" style="'+taCss+'"></textarea>'+
+    '<button class="btn teal" onclick="salvarAtendimento('+i+')">Salvar atendimento</button>'+
+    '<div style="height:8px"></div><button class="btn ghost" onclick="patDetail('+i+')">Voltar</button>');
+  setTimeout(function(){var f=el('aDesc');if(f)f.focus();},120);
+}
+function salvarAtendimento(i){
+  var t=(el('aDesc').value||'').trim(); if(!t){toast('Escreva a descrição do atendimento');return;}
+  var d=(el('aData').value||'01/06/2026').trim();
+  patients[i].evolucoes.unshift({d:d,t:t}); evolvedToday[i]=true;
+  patDetail(i); if(el('patDia'))renderPatDia(); toast('Atendimento registrado (demo)');
+}
+function elaborarPlano(i){
+  var p=patients[i];
+  openModal('<div class="b" style="font-size:17px">Plano de tratamento</div>'+
+    '<div class="xs muted" style="margin-bottom:12px">'+p.n+' · uma etapa por linha</div>'+
+    '<textarea id="planTxt" rows="6" placeholder="Ex.:\nImplante 36\nEnxerto ósseo\nCoroa sobre implante 36" style="'+taCss+'">'+(p.plan||'')+'</textarea>'+
+    '<button class="btn teal" onclick="salvarPlano('+i+')">Salvar plano</button>'+
+    '<div style="height:8px"></div><button class="btn ghost" onclick="patDetail('+i+')">Voltar</button>');
+  setTimeout(function(){var f=el('planTxt');if(f)f.focus();},120);
+}
+function salvarPlano(i){
+  patients[i].plan=(el('planTxt').value||'').trim();
+  patDetail(i); toast('Plano de tratamento atualizado (demo)');
+}
+
+/* ---------- render financeiro ---------- */
+var parcelas=[
+  {n:"Marcos Aurélio",d:"Implante + coroa · 3x R$ 600",mes:"Parcela 1/3 de junho",v:"R$ 600",st:"ok"},
+  {n:"Paulo Tavares",d:"Implante 46 · 2x R$ 800",mes:"Parcela de junho",v:"R$ 800",st:"wait"},
+  {n:"Rita Bianchi",d:"Prótese fixa · 2x R$ 350",mes:"Parcela de junho",v:"R$ 350",st:"wait"}
+];
+var parcFilter='aberto';
+function setParcFilter(f){parcFilter=f;renderParcelas();}
+function renderParcelas(){
+  var total=1750,pago=600,falta=1150,pct=Math.round(pago/total*100);
+  var pagas=parcelas.filter(function(p){return p.st==='ok'});
+  var abertas=parcelas.filter(function(p){return p.st!=='ok'});
+  var summary='<div class="card" style="padding:14px;cursor:pointer" onclick="setParcFilter(\'todas\')">'+
+    '<div class="xs muted">Pago no mês de junho</div>'+
+    '<div class="row between" style="align-items:flex-end;margin-top:2px">'+
+      '<div style="font-weight:800"><span style="font-size:25px;color:var(--green)">R$ 600</span>'+
+      '<span class="muted" style="font-size:18px"> / R$ 1.750</span></div>'+
+      '<span class="pill wait">falta R$ 1.150</span></div>'+
+    '<div class="bar" style="margin-top:10px;height:10px"><span style="width:'+pct+'%;background:var(--green)"></span></div>'+
+    '<div class="xs muted" style="margin-top:5px">'+pct+'% recebido · toque pra ver quem pagou e quem falta</div></div>';
+  var seg='<div class="seg" style="margin-top:10px">'+
+    '<button class="'+(parcFilter==='aberto'?'on':'')+'" onclick="setParcFilter(\'aberto\')">Em aberto ('+abertas.length+')</button>'+
+    '<button class="'+(parcFilter==='pagas'?'on':'')+'" onclick="setParcFilter(\'pagas\')">Pagas ('+pagas.length+')</button>'+
+    '<button class="'+(parcFilter==='todas'?'on':'')+'" onclick="setParcFilter(\'todas\')">Todas</button></div>';
+  var show=parcFilter==='aberto'?abertas:parcFilter==='pagas'?pagas:parcelas;
+  var lst='<div class="card" style="margin-top:8px">'+(show.length?show.map(function(p){
+    var st=p.st==='ok'?'<span class="pill ok">paga</span>':'<span class="pill wait">em aberto</span>';
+    var act=p.st!=='ok'?'<button class="btn wpp small" style="width:auto;margin-top:6px" onclick="toast(\'Cobrança enviada no WhatsApp (demo)\')">Cobrar</button>':'';
+    return '<div class="appt"><div class="meta"><div class="b">'+p.n+'</div><div class="xs muted">'+p.d+'</div>'+
+      '<div class="xs muted">'+p.mes+'</div></div><div style="text-align:right"><div class="b">'+p.v+'</div>'+st+'<div>'+act+'</div></div></div>';
+  }).join(''):'<div class="xs muted" style="padding:10px">Nada aqui.</div>')+'</div>';
+  el('parcelas').innerHTML=summary+seg+lst;
+}
+function renderFinance(){
+  el('ledger').innerHTML=ledger.map(function(l){
+    return '<div class="appt"><div class="meta"><div class="b">'+l.t+'</div>'+
+      '<div class="xs muted">'+l.d+'</div></div>'+
+      '<div class="b" style="color:'+(l.pos?'var(--green)':'var(--red)')+'">'+l.v+'</div></div>';
+  }).join('');
+}
+
+/* ---------- demonstrativo financeiro ---------- */
+var period='week';
+var finData={
+  week:{label:"Recebido esta semana",total:13280,delta:"▲ 9% vs semana passada",ok:true,
+    sub:"38 atendimentos · ticket médio R$ 349",
+    bars:[{lbl:"Seg",v:1840},{lbl:"Ter",v:2260},{lbl:"Qua",v:3120},{lbl:"Qui",v:1580},{lbl:"Sex",v:2940},{lbl:"Sáb",v:1540}],
+    mix:[{l:"Pix",v:5040,c:"#1FA855"},{l:"Cartão",v:4510,c:"#1F4E79"},{l:"Dinheiro",v:2130,c:"#c2790a"},{l:"Parcelado",v:1600,c:"#6d3bb5"}]},
+  month:{label:"Recebido em maio",total:15600,delta:"▲ 12% vs abril",ok:true,
+    sub:"média de R$ 13.200/mês nos últimos 6 meses",
+    bars:[{lbl:"Dez",v:11200},{lbl:"Jan",v:11400},{lbl:"Fev",v:12800},{lbl:"Mar",v:14200},{lbl:"Abr",v:13900},{lbl:"Mai",v:15600}],
+    mix:[{l:"Pix",v:5950,c:"#1FA855"},{l:"Cartão",v:5300,c:"#1F4E79"},{l:"Dinheiro",v:2450,c:"#c2790a"},{l:"Parcelado",v:1900,c:"#6d3bb5"}]}
+};
+function brl(n){return 'R$ '+Math.round(n).toLocaleString('pt-BR');}
+function setPeriod(p){period=p;renderFin();}
+function renderFin(){
+  var d=finData[period];
+  el('finLabel').textContent=d.label;
+  el('finTotal').textContent=brl(d.total);
+  var dl=el('finDelta'); dl.textContent=d.delta; dl.className='pill '+(d.ok?'ok':'wait');
+  el('finSub').textContent=d.sub;
+  el('finChart').innerHTML=barChart(d.bars);
+  el('payMix').innerHTML=payMix(d.mix,d.total);
+  el('segWeek').classList.toggle('on',period==='week');
+  el('segMonth').classList.toggle('on',period==='month');
+}
+function barChart(bars){
+  var n=bars.length,W=360,H=172,padB=24,padT=18,areaH=H-padB-padT;
+  var max=Math.max.apply(null,bars.map(function(b){return b.v}));
+  var slot=W/n,bw=Math.min(36,slot*0.56);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" preserveAspectRatio="xMidYMid meet" aria-label="Entradas por período">';
+  bars.forEach(function(b,i){
+    var h=Math.max(3,areaH*(b.v/max));
+    var x=slot*i+(slot-bw)/2,y=padT+areaH-h,last=i===n-1;
+    var lbl=b.v>=1000?(b.v/1000).toFixed(1).replace('.0','').replace('.',',')+'k':b.v;
+    s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="5" fill="'+(last?'#1F8B4C':'#9FE1CB')+'"/>';
+    s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="9" fill="'+(last?'#1F8B4C':'#6b7280')+'" font-weight="'+(last?'700':'400')+'">'+lbl+'</text>';
+    s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="#6b7280">'+b.lbl+'</text>';
+  });
+  return s+'</svg>';
+}
+function payMix(mix,total){
+  return mix.map(function(m){
+    var pct=Math.round(m.v/total*100);
+    return '<div style="padding:9px 0;border-bottom:1px solid var(--line)">'+
+      '<div class="row between"><span class="b small">'+m.l+'</span>'+
+      '<span class="small muted">'+brl(m.v)+' · '+pct+'%</span></div>'+
+      '<div class="bar"><span style="width:'+pct+'%;background:'+m.c+'"></span></div></div>';
+  }).join('');
+}
+
+/* ---------- render reconsultas ---------- */
+function renderRecalls(){
+  el('recallList').innerHTML='<div class="card">'+recalls.map(function(r){
+    return '<div class="appt"><div class="meta"><div class="b">'+r.n+'</div>'+
+      '<div class="xs muted">'+r.d+'</div></div>'+
+      '<button class="btn teal small" style="align-self:center" onclick="toast(\'Em produção: abre a agenda pra remarcar e avisa o paciente\')">Remarcar</button></div>';
+  }).join('')+'</div>';
+}
+
+/* ---------- início ---------- */
+var homeStats=[
+  {n:"7",l:"Consultas hoje",to:"agenda",c:"var(--teal)"},
+  {n:"3",l:"A confirmar",to:"lembretes",c:"var(--red)"},
+  {pago:"R$ 600",total:"R$ 1.750",bar:34,l:"Parcelas do mês",to:"financeiro",c:"var(--green)"},
+  {n:"4",l:"Retornos",to:"reconsultas",c:"var(--blue)"}
+];
+function renderHome(){
+  el('homeStats').innerHTML=homeStats.map(function(s){
+    if(s.bar!=null){
+      return '<div class="stat" onclick="go(\''+s.to+'\')">'+
+        '<div style="font-weight:800"><span style="font-size:18px;color:var(--green)">'+s.pago+'</span>'+
+        '<span class="muted" style="font-size:13px"> / '+s.total+'</span></div>'+
+        '<div class="bar" style="margin:6px 0 4px;height:6px"><span style="width:'+s.bar+'%;background:var(--green)"></span></div>'+
+        '<div class="l">'+s.l+'</div></div>';
+    }
+    return '<div class="stat" onclick="go(\''+s.to+'\')"><div class="n" style="color:'+s.c+'">'+s.n+'</div>'+
+      '<div class="l">'+s.l+'</div></div>';
+  }).join('');
+  var a=agendaByDay["01"][0];
+  el('nextAppt').innerHTML='<div class="card" onclick="go(\'agenda\')" style="cursor:pointer">'+
+    '<div class="row between"><div class="row"><div class="time">'+a.t+'</div>'+
+    '<div><div class="b">'+a.n+'</div><div class="small muted">'+a.p+' · '+a.dur+'</div></div></div>'+
+    '<span class="pill imp">Implante</span></div></div>';
+  el('homeAgenda').innerHTML='<div class="card">'+agendaByDay["01"].slice(0,3).map(function(x){
+    return '<div class="appt"><div class="time">'+x.t+'</div><div class="meta"><div class="b">'+x.n+'</div>'+
+      '<div class="xs muted">'+x.p+'</div></div>'+
+      (x.st==='ok'?'<span class="pill ok" style="align-self:center">✓</span>':'<span class="pill wait" style="align-self:center">?</span>')+'</div>';
+  }).join('')+'</div>';
+  renderMuralPreview();
+}
+
+/* ---------- mural ---------- */
+var pinned={who:"Aline · recepção",txt:"Estoque de pilares de implante baixo — só 2 unidades. Repor essa semana."};
+var mural=[
+  {who:"Aline · recepção",init:"A",alt:true,when:"ontem 18:30",txt:"Dr., o protético confirmou a entrega da prótese da Rita pra amanhã às 14h."},
+  {who:"Dr. Vinícius",init:"V",alt:false,when:"ontem 18:42",txt:"Perfeito. Não marca nada das 12h às 13h amanhã, vou almoçar com ele."},
+  {who:"Aline · recepção",init:"A",alt:true,when:"hoje 07:48",txt:"Bom dia! Confirmei 11 dos 14 de hoje. Paulo (10:30) e Bruno (15:00) ainda não responderam."},
+  {who:"Dr. Vinícius",init:"V",alt:false,when:"hoje 07:52",txt:"Bom dia, Aline! Se o Paulo não confirmar até 9h, adianta a dona Sandra."},
+  {who:"Aline · recepção",init:"A",alt:true,when:"hoje 08:05",txt:"Combinado. Já deixei o material da Rita separado na bancada."}
+];
+function msgHTML(m,i,del){
+  var d=del?'<button class="msgdel" title="apagar recado" onclick="deleteMural('+i+')">✕</button>':'';
+  return '<div class="msg"><div class="avatar'+(m.alt?' alt':'')+'" style="width:34px;height:34px;font-size:13px">'+m.init+'</div>'+
+    '<div class="bubble"><div class="row between" style="align-items:flex-start"><div><span class="who">'+m.who+'</span><span class="when">'+m.when+'</span></div>'+d+'</div>'+
+    '<div class="txt">'+m.txt+'</div></div></div>';
+}
+function deleteMural(i){mural.splice(i,1);renderMural();renderMuralPreview();toast('Recado removido (demo)');}
+function clearPin(){pinned=null;renderMural();toast('Aviso fixado resolvido (demo)');}
+function renderMural(){
+  el('pinned').innerHTML=pinned?('<div class="pin"><div class="ic">📌</div><div style="flex:1">'+
+    '<div class="b small">'+pinned.who+' · fixado</div><div class="txt small">'+pinned.txt+'</div></div>'+
+    '<button class="msgdel" title="resolver aviso" onclick="clearPin()">✕</button></div>'):'';
+  el('muralFeed').innerHTML=mural.map(function(m,i){return msgHTML(m,i,true);}).join('');
+}
+function renderMuralPreview(){
+  el('muralPreview').innerHTML='<div class="card">'+mural.slice(-2).map(function(m){return msgHTML(m);}).join('')+'</div>';
+}
+function postMural(){
+  var inp=el('muralInput'); var v=(inp.value||'').trim(); if(!v)return;
+  mural.push({who:"Dr. Vinícius",init:"V",alt:false,when:"agora",txt:v});
+  inp.value=''; renderMural(); renderMuralPreview();
+  var m=document.querySelector('main'); if(m)m.scrollTop=m.scrollHeight;
+  toast('Recado publicado no mural (demo)');
+}
+
+/* ---------- novo lançamento ---------- */
+var lancTipo='in';
+function novoLancamento(){
+  lancTipo='in';
+  openModal(
+    '<div class="b" style="font-size:17px;margin-bottom:12px">Novo lançamento</div>'+
+    '<div class="seg" style="margin-bottom:14px">'+
+      '<button class="on" id="liIn" onclick="setLanc(\'in\')">Entrada</button>'+
+      '<button id="liOut" onclick="setLanc(\'out\')">Saída</button></div>'+
+    '<div class="xs muted">Valor (R$)</div>'+
+    '<input id="lValor" inputmode="decimal" placeholder="0,00" style="width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:17px;font-weight:700;margin:4px 0 12px;outline:none">'+
+    '<div class="xs muted">Paciente / descrição</div>'+
+    '<input id="lDesc" placeholder="Ex.: Helena Duarte — restauração" style="width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:15px;margin:4px 0 12px;outline:none">'+
+    '<div class="xs muted" id="lFormaLbl">Forma de pagamento</div>'+
+    '<select id="lForma" style="width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:15px;margin:4px 0 16px;background:#fff;-webkit-appearance:none">'+
+      '<option>Pix</option><option>Cartão</option><option>Dinheiro</option><option>Parcelado</option></select>'+
+    '<button class="btn teal" onclick="salvarLancamento()">Salvar lançamento</button>'+
+    '<div style="height:8px"></div>'+
+    '<button class="btn ghost" onclick="closeModal()">Cancelar</button>'
+  );
+  setTimeout(function(){var f=el('lValor');if(f)f.focus();},120);
+}
+function setLanc(t){
+  lancTipo=t;
+  el('liIn').classList.toggle('on',t==='in');
+  el('liOut').classList.toggle('on',t==='out');
+  el('lFormaLbl').textContent = t==='in' ? 'Forma de pagamento' : 'Categoria';
+  el('lForma').innerHTML = t==='in'
+    ? '<option>Pix</option><option>Cartão</option><option>Dinheiro</option><option>Parcelado</option>'
+    : '<option>Material / insumos</option><option>Laboratório protético</option><option>Conta fixa</option><option>Outro</option>';
+}
+function salvarLancamento(){
+  var raw=(el('lValor').value||'').trim();
+  var v=parseFloat(raw.replace(/\./g,'').replace(',','.'));
+  if(!v||v<=0){toast('Informe um valor válido');return;}
+  var desc=(el('lDesc').value||'').trim()||(lancTipo==='in'?'Recebimento':'Despesa');
+  var forma=el('lForma').value, isIn=lancTipo==='in';
+  ledger.unshift({t:desc,d:'01/06 · '+forma,v:(isIn?'+ ':'– ')+brl(v),pos:isIn});
+  if(isIn){
+    var d=finData[period];
+    d.total+=v;
+    d.bars[d.bars.length-1].v+=v;
+    var mx=d.mix.filter(function(m){return m.l===forma})[0];
+    if(mx)mx.v+=v;
+  }
+  renderFinance();renderFin();closeModal();
+  toast(isIn?'Entrada registrada (demo)':'Saída registrada (demo)');
+}
+
+/* ---------- upload de imagem (compressão local) ---------- */
+var curPat=null;
+function addImg(i){curPat=i;el('imgInput').click();}
+el('imgInput').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0]; if(!f||curPat==null){return;}
+  var rd=new FileReader();
+  rd.onload=function(ev){
+    var img=new Image();
+    img.onload=function(){
+      var max=900,sc=Math.min(1,max/Math.max(img.width,img.height));
+      var c=document.createElement('canvas');
+      c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      var data=c.toDataURL('image/jpeg',0.7);
+      if(!patients[curPat].imgs)patients[curPat].imgs=[];
+      patients[curPat].imgs.push(data);
+      var kb=Math.round(data.length*0.75/1024);
+      var idx=curPat; patDetail(idx);
+      toast('Imagem adicionada · ~'+kb+' KB depois de comprimir (demo)');
+    };
+    img.src=ev.target.result;
+  };
+  rd.readAsDataURL(f);
+  e.target.value='';
+});
+
+/* ---------- init ---------- */
+renderHome();renderMural();renderDays();renderAppts("01");renderReminders();renderPatients('');renderPatDia();renderFinance();renderFin();renderParcelas();renderRecalls();
+el('search').addEventListener('input',function(e){renderPatients(e.target.value)});
+</script>
+</body>
+</html>
